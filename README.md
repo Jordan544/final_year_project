@@ -24,5 +24,5 @@ A comprehensive, secure, and AI-assisted web application designed for the Uganda
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/jordan544/E-CAMS.git
+   git clone https://github.com/Jordan544/final_year_project.git
    cd E-CAMS
