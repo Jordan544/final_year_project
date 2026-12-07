@@ -1,0 +1,41 @@
+{% regroup applications by submitted_at|date:"d M Y" as date_list %}
+
+{% for date_group in date_list %}
+    <div style="margin-bottom: 25px;">
+        <h3 style="font-size: 1rem; color: var(--uict-blue); border-bottom: 2px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px;">
+            Submitted on {{ date_group.grouper }}
+        </h3>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Reg Number</th>
+                        <th>Course</th>
+                        <th>Payout</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in date_group.list %}
+                    <tr>
+                        <td><strong>{{ app.full_name_on_form }}</strong></td>
+                        <td>{{ app.reg_number_on_form }}</td>
+                        <td>{{ app.student.profile.course|default:"—" }}</td>
+                        <td>{{ app.get_payment_method_display }}</td>
+                        <td>
+                            <a href="{% url 'review_application_detail' app.id %}" class="btn btn-green" style="padding: 6px 12px; font-size: 0.8rem;">
+                                Review Application
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% empty %}
+    <div style="text-align: center; padding: 30px; background: #F9FAFB; border: 1px dashed var(--border-color); border-radius: 4px;">
+        <p style="color: var(--text-muted);">No applications match your search.</p>
+    </div>
+{% endfor %}

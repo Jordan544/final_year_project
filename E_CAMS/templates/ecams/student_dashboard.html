@@ -1,0 +1,155 @@
+{% extends "ecams/base.html" %}
+{% block title %}Student Dashboard | UICT ECAMS{% endblock %}
+
+{% block extra_head %}
+<style>
+    .tracker-wrapper {
+        position: relative;
+        margin: 30px 0 40px;
+        padding: 0 10px;
+    }
+    .tracker {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        position: relative;
+        z-index: 2;
+    }
+    .step {
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 20px 10px;
+        background-color: var(--uict-white);
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        position: relative;
+        transition: all 0.3s ease;
+    }
+    
+    .step:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: -22px;
+        width: 22px;
+        height: 4px;
+        background-color: #E2E8F0;
+        z-index: -1;
+        transform: translateY(-50%);
+    }
+
+    .step.done:not(:last-child)::after {
+        background-color: var(--uict-green);
+    }
+
+    .step.active {
+        border-color: var(--uict-blue);
+        background-color: #EFF6FF;
+        box-shadow: 0 4px 6px rgba(11, 46, 89, 0.1);
+    }
+    .step.done {
+        border-color: var(--uict-green);
+        background-color: #ECFDF5;
+    }
+    
+    .step-num {
+        display: inline-block;
+        width: 32px;
+        height: 32px;
+        line-height: 32px;
+        border-radius: 50%;
+        background-color: var(--text-muted);
+        color: var(--uict-white);
+        font-weight: 700;
+        font-size: 0.95rem;
+        margin-bottom: 10px;
+    }
+    .step.done .step-num { background-color: var(--uict-green); }
+    .step.active .step-num { background-color: var(--uict-blue); }
+    
+    @media (max-width: 768px) {
+        .tracker { grid-template-columns: 1fr; gap: 40px; }
+        .step:not(:last-child)::after {
+            top: auto;
+            bottom: -42px;
+            left: 50%;
+            right: auto;
+            width: 4px;
+            height: 40px;
+            transform: translateX(-50%);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Student Allowance Application Tracker</h2>
+        {% if semester %}
+            <span class="badge badge-blue">Active Window: {{ semester.name }}</span>
+        {% endif %}
+    </div>
+
+    {% if not semester %}
+        <p>There is currently no active Living-Out Allowance application window open.</p>
+    {% else %}
+        <p style="margin-bottom: 14px; color: var(--text-muted);">
+            Required Functional Fees Reference — <strong>Current Semester:</strong> UGX {{ semester.current_functional_fee|floatformat:0 }} |
+            <strong>Previous Semester:</strong> UGX {{ semester.previous_functional_fee|floatformat:0 }}
+        </p>
+
+        {% if not application %}
+            <p style="margin-bottom: 16px;">You have not started your consent application for <strong>{{ semester.name }}</strong> yet.</p>
+            <a href="{% url 'edit_application' %}" class="btn btn-green">Start Consent Application</a>
+        {% else %}
+            
+            {% if application.status == 'DRAFT' %}
+                {% include "ecams/_tracker_include.html" with step_num=1 %}
+            {% elif application.status == 'RETURNED' %}
+                {% include "ecams/_tracker_include.html" with step_num=1 %}
+            {% elif application.status == 'REGISTRAR_REVIEW' %}
+                {% include "ecams/_tracker_include.html" with step_num=2 %}
+            {% elif application.status == 'ACCOUNTS_REVIEW' %}
+                {% include "ecams/_tracker_include.html" with step_num=3 %}
+            {% elif application.status == 'DEPUTY_PRINCIPAL_REVIEW' %}
+                {% include "ecams/_tracker_include.html" with step_num=4 %}
+            {% elif application.status == 'APPROVED' %}
+                {% include "ecams/_tracker_include.html" with step_num=5 %}
+            {% else %}
+                {% include "ecams/_tracker_include.html" with step_num=1 %}
+            {% endif %}
+
+            <h3 style="font-size: 1rem; margin: 30px 0 12px; color: var(--uict-blue);">Verification Audit History</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time</th>
+                        <th>Office / Actor</th>
+                        <th>Action</th>
+                        <th>Details / Staff Comment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in application.audit_logs.all %}
+                    <tr>
+                        <td>{{ log.created_at|date:"d M Y, H:i" }}</td>
+                        <td>{{ log.get_actor_role_display }}</td>
+                        <td>
+                            {% if log.action == 'ADMIN_RESET' %}
+                                <span class="badge badge-amber">ADMIN RESET</span>
+                            {% else %}
+                                <strong>{{ log.action }}</strong>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.comment|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4">No workflow actions recorded yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        /* Base Styles */
+        body { font-family: Arial, sans-serif; background-color: #F8FAFC; padding: 20px; margin: 0; }
+        .wrapper { max-width: 600px; margin: 0 auto; background-color: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        
+        /* Header */
+        .header { background-color: #0B2E59; padding: 20px; text-align: center; border-bottom: 4px solid #1B7F3A; }
+        .header h1 { color: #FFFFFF; margin: 0; font-size: 20px; }
+        .header p { color: #CBD5E1; margin: 5px 0 0 0; font-size: 14px; }
+        
+        /* Body */
+        .content { padding: 30px; }
+        .content p { color: #111827; font-size: 16px; margin-top: 0; }
+        .content .description { color: #64748B; font-size: 15px; line-height: 1.6; }
+        
+        /* Status Box */
+        .status-box { background-color: #F1F5F9; padding: 15px; border-left: 4px solid #0B2E59; border-radius: 4px; margin: 20px 0; }
+        .status-box .label { margin: 0 0 10px 0; font-size: 14px; color: #64748B; }
+        .status-box .status-text { margin: 0; font-size: 18px; font-weight: bold; }
+        .status-box .reg-number { margin: 5px 0 0 0; font-size: 13px; color: #64748B; }
+        
+        /* Status Color Classes */
+        .status-green { color: #1B7F3A; }
+        .status-red { color: #DC2626; }
+        .status-amber { color: #D97706; }
+        .status-blue { color: #0B2E59; }
+
+        /* Comments */
+        .comment-box { background-color: #FEF3C7; padding: 15px; border-radius: 4px; margin-bottom: 20px; }
+        .comment-box p { margin: 0; font-size: 14px; color: #92400E; }
+        
+        /* Approval Box */
+        .approval-box { background-color: #F0FDF4; padding: 15px; border-radius: 4px; margin-bottom: 20px; text-align: center; border: 1px solid #BBF7D0; }
+        .approval-box .label { margin: 0 0 10px 0; font-size: 14px; color: #166534; }
+        .approval-box .code { margin: 0; font-size: 24px; font-weight: bold; color: #1B7F3A; letter-spacing: 2px; }
+        
+        /* Button */
+        .btn-wrapper { text-align: center; margin-top: 30px; }
+        .btn { background-color: #1B7F3A; color: #FFFFFF; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; display: inline-block; }
+        
+        /* Footer */
+        .footer { background-color: #F8FAFC; padding: 15px; text-align: center; border-top: 1px solid #E2E8F0; }
+        .footer p { margin: 0; font-size: 12px; color: #94A3B8; }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <!-- Header -->
+        <div class="header">
+            <h1>UICT ECAMS PORTAL</h1>
+            <p>Living-Out Allowance Verification</p>
+        </div>
+
+        <!-- Body -->
+        <div class="content">
+            <p>Dear <strong>{{ student_name }}</strong>,</p>
+            
+            <p class="description">
+                Your Living-Out Allowance application for <strong>{{ semester_name }}</strong> has been reviewed by the <strong>{{ actor_role }}</strong>.
+            </p>
+
+            <div class="status-box">
+                <p class="label"><strong>NEW STATUS:</strong></p>
+                
+                <!-- VS Code is happy because the class is standard HTML -->
+                {% if status == "APPROVED" or status == "PAID" %}
+                    <p class="status-text status-green">{{ status }}</p>
+                {% elif status == "REJECTED" %}
+                    <p class="status-text status-red">{{ status }}</p>
+                {% elif status == "RETURNED" %}
+                    <p class="status-text status-amber">{{ status }}</p>
+                {% else %}
+                    <p class="status-text status-blue">{{ status }}</p>
+                {% endif %}
+                
+                <p class="reg-number">Reg No: {{ reg_number }}</p>
+            </div>
+
+            {% if comment %}
+            <div class="comment-box">
+                <p><strong>Staff Comment:</strong></p>
+                <p>"{{ comment }}"</p>
+            </div>
+            {% endif %}
+
+            {% if is_approved %}
+            <div class="approval-box">
+                <p class="label"><strong>YOUR VERIFICATION CODE:</strong></p>
+                <p class="code">{{ slip_code }}</p>
+            </div>
+            {% endif %}
+
+            <div class="btn-wrapper">
+                <a href="http://127.0.0.1:8000/accounts/student-login/" class="btn">Login to ECAMS Portal</a>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Uganda Institute of Information and Communications Technology (UICT) — Nakawa | Js.dev</p>
+        </div>
+    </div>
+</body>
+</html>

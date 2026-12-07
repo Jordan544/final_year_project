@@ -1,0 +1,16 @@
+{% for student in students %}
+<tr>
+    <td><strong>{{ student.reg_number }}</strong></td>
+    <td>{{ student.user.get_full_name|default:student.user.username }}</td>
+    <td>{{ student.course|default:"—" }}</td>
+    <td>{{ student.user.email|default:"—" }}</td>
+    <td>{{ student.phone_number|default:"—" }}</td>
+    <td style="text-align: right;">
+        <a href="{% url 'admin_edit_student' student.id %}" class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;">Edit</a>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 30px;">No students found matching your search.</td>
+</tr>
+{% endfor %}

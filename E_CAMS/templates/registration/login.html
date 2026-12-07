@@ -1,0 +1,78 @@
+{% extends "ecams/base.html" %}
+{% block title %}Sign In | UICT ECAMS Portal{% endblock %}
+
+{% block content %}
+<div style="max-width: 440px; margin: 40px auto;">
+    <div class="card" style="padding: 30px;">
+        <div class="card-header" style="text-align: center; display: block; border-bottom: none; margin-bottom: 10px;">
+            <h2 style="font-size: 1.6rem; margin-bottom: 5px; color: var(--uict-blue);">ECAMS Portal</h2>
+            <span class="badge badge-blue">UICT Nakawa</span>
+        </div>
+
+        <p style="font-size: 0.9rem; color: var(--text-muted); text-align: center; margin-bottom: 20px;">
+            Sign in using your Registration Number (Students) or Username (Staff).
+        </p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-success" style="padding: 10px 14px; font-size: 0.85rem; margin-bottom: 20px;">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% if form.errors or form.non_field_errors %}
+            <div class="alert alert-error" style="padding: 10px 14px; font-size: 0.85rem; margin-bottom: 20px;">
+                {{ GENERIC_AUTH_ERROR|default:"We couldn't sign you in. Please check your credentials and password, then try again." }}
+            </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">Registration Number / Username</label>
+                {{ form.username }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                <div style="position: relative;">
+                    {{ form.password }}
+                    <button type="button" class="toggle-password"
+                            onclick="togglePassword('{{ form.password.id_for_label }}')"
+                            style="position: absolute; right: 12px; top: 10px; background: none; border: none; cursor: pointer; color: #64748B; font-size: 1.1rem;">
+                        👁️
+                    </button>
+                </div>
+            </div>
+
+            <input type="hidden" name="next" value="{{ next|default:'/' }}">
+            <button type="submit" class="btn btn-green" style="width: 100%; padding: 12px; font-size: 1rem;">Sign In</button>
+        </form>
+
+        <div style="text-align: center; margin: 25px 0; position: relative;">
+            <hr style="border: none; border-top: 1px solid var(--border-color);">
+            <span style="background: var(--uict-white); padding: 0 15px; color: var(--text-muted); font-size: 0.85rem; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);">First Time Here?</span>
+        </div>
+
+        <p style="text-align: center; font-size: 0.92rem; margin-bottom: 15px;">
+            <a href="{% url 'signup' %}" style="color: var(--uict-blue); font-weight: 600; text-decoration: none;">
+                Create your password &rarr;
+            </a>
+        </p>
+
+        <div style="margin-top: 20px; text-align: center; font-size: 0.85rem; color: var(--text-muted);">
+            <p style="font-size: 0.8rem;">Private-sponsored students are not eligible to use this portal.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        if (input.type === "password") {
+            input.type = "text";
+        } else {
+            input.type = "password";
+        }
+    }
+</script>
+{% endblock %}

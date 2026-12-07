@@ -1,0 +1,51 @@
+{% regroup applications by updated_at|date:"d M Y" as date_list %}
+
+{% for date_group in date_list %}
+    <div style="margin-bottom: 25px;">
+        <h3 style="font-size: 1rem; color: var(--uict-blue); border-bottom: 2px solid var(--border-color); padding-bottom: 8px; margin-bottom: 12px;">
+            Processed on {{ date_group.grouper }}
+        </h3>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Reg Number</th>
+                        <th>Course</th>
+                        <th>Status</th>
+                        <th>View</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in date_group.list %}
+                    <tr>
+                        <td><strong>{{ app.full_name_on_form }}</strong></td>
+                        <td>{{ app.reg_number_on_form }}</td>
+                        <td>{{ app.student.profile.course|default:"—" }}</td>
+                        <td>
+                            {% if app.status == "APPROVED" %}
+                                <span class="badge badge-green">{{ app.get_status_display }}</span>
+                            {% elif app.status == "REJECTED" %}
+                                <span class="badge badge-red">{{ app.get_status_display }}</span>
+                            {% elif app.status == "RETURNED" %}
+                                <span class="badge badge-amber">{{ app.get_status_display }}</span>
+                            {% else %}
+                                <span class="badge badge-blue">{{ app.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'review_application_detail' app.id %}" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;">
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% empty %}
+    <div style="text-align: center; padding: 30px; background: #F9FAFB; border: 1px dashed var(--border-color); border-radius: 4px;">
+        <p style="color: var(--text-muted);">No processed applications match your search.</p>
+    </div>
+{% endfor %}

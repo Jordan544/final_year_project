@@ -1,0 +1,115 @@
+{% extends "ecams/base.html" %}
+{% load static %}
+
+{% block title %}Create Password | UICT ECAMS Portal{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 40px auto;">
+    <div class="card" style="padding: 30px;">
+        
+        <!-- Logo -->
+        <div style="text-align: center; margin-bottom: 15px;">
+            <img src="{% static 'img/uict_logo.svg' %}" alt="UICT Logo" style="height: 90px; width: 90px; object-fit: cover; object-position: top; border-radius: 50%; background-color: #FFFFFF; padding: 2px; border: 2px solid #FFFFFF;">
+        </div>
+
+        <!-- Conditional Header -->
+        <div class="card-header" style="text-align: center; display: block; border-bottom: none; margin-bottom: 10px;">
+            <h2 style="font-size: 1.5rem; margin-bottom: 5px; color: var(--uict-blue);">
+                {% if user.is_authenticated %}Update Your Password{% else %}Create Your Password{% endif %}
+            </h2>
+            <span class="badge badge-blue">
+                {% if user.is_authenticated %}Security Update{% else %}First-Time Setup{% endif %}
+            </span>
+        </div>
+
+        <!-- Conditional Description -->
+        <p style="font-size: 0.9rem; color: var(--text-muted); text-align: center; margin-bottom: 22px;">
+            {% if user.is_authenticated %}
+                You are currently using a default password. Please create a new, secure password to continue.
+            {% else %}
+                Enter your Government Registration Number to set up your portal password.
+            {% endif %}
+        </p>
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-error" style="padding: 10px 14px; font-size: 0.85rem;">
+                {{ form.non_field_errors.0 }}
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- Registration Number Field (Hidden if already logged in) -->
+            {% if not user.is_authenticated %}
+                <div class="form-group">
+                    <label>Registration Number</label>
+                    {{ form.reg_number }}
+                    {% if form.reg_number.errors %}
+                        <div style="color: var(--danger); font-size: 0.8rem; margin-top: 5px;">{{ form.reg_number.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <!-- If logged in, we don't show the input, but we still need to pass the value to the form -->
+                <input type="hidden" name="reg_number" value="{{ user.profile.reg_number }}">
+            {% endif %}
+
+            <div class="form-group">
+                <label>New Password</label>
+                <div style="position: relative;">
+                    {{ form.new_password }}
+                    <button type="button" class="toggle-password"
+                            onclick="togglePassword('id_new_password')"
+                            style="position: absolute; right: 12px; top: 10px; background: none; border: none; cursor: pointer; color: #64748B; font-size: 1.1rem;">
+                        👁️
+                    </button>
+                </div>
+                {% if form.new_password.errors %}
+                    <div style="color: var(--danger); font-size: 0.8rem; margin-top: 5px;">{{ form.new_password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <div style="position: relative;">
+                    {{ form.confirm_password }}
+                    <button type="button" class="toggle-password"
+                            onclick="togglePassword('id_confirm_password')"
+                            style="position: absolute; right: 12px; top: 10px; background: none; border: none; cursor: pointer; color: #64748B; font-size: 1.1rem;">
+                        👁️
+                    </button>
+                </div>
+                {% if form.confirm_password.errors %}
+                    <div style="color: var(--danger); font-size: 0.8rem; margin-top: 5px;">{{ form.confirm_password.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-green" style="width: 100%; padding: 12px; font-size: 1rem; margin-top: 6px;">
+                {% if user.is_authenticated %}Update Password &amp; Continue{% else %}Create Password{% endif %}
+            </button>
+        </form>
+
+        {% if not user.is_authenticated %}
+            <p style="text-align: center; margin-top: 20px; font-size: 0.88rem;">
+                Already have a password?
+                <a href="{% url 'student_login' %}" style="color: var(--uict-blue); font-weight: 600; text-decoration: none;">Sign in here</a>
+            </p>
+        {% endif %}
+
+        <div style="margin-top: 16px; text-align: center; font-size: 0.8rem; color: var(--text-muted);">
+            <p>Private-sponsored students are not eligible to use this portal.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        if (input.type === "password") {
+            input.type = "text";
+        } else {
+            input.type = "password";
+        }
+    }
+</script>
+{% endblock %}

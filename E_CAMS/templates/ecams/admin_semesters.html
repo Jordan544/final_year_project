@@ -1,0 +1,86 @@
+{% extends "ecams/base.html" %}
+{% block title %}Semester Configurations | Admin{% endblock %}
+
+{% block content %}
+<div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px; align-items: start;">
+    
+    <!-- Add Semester Form -->
+    <div class="card">
+        <div class="card-header"><h2>Add New Semester Config</h2></div>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Semester Name</label>
+                <input type="text" name="name" required placeholder="e.g., 2026/2027 Sem 1">
+            </div>
+            <div class="form-group">
+                <label>Current Functional Fee (UGX)</label>
+                <input type="number" name="current_functional_fee" required placeholder="e.g., 544500">
+            </div>
+            <div class="form-group">
+                <label>Previous Functional Fee (UGX)</label>
+                <input type="number" name="previous_functional_fee" required placeholder="e.g., 374500">
+            </div>
+            <div class="form-group">
+                <label>Max Allowance (UGX)</label>
+                <input type="number" name="max_allowance" required placeholder="e.g., 1050000">
+            </div>
+            <div class="form-group">
+                <label>Extra Document 1 Label</label>
+                <input type="text" name="extra_doc_1_label" required placeholder="e.g., Printed Answered Survey">
+            </div>
+            <div class="form-group">
+                <label>Extra Document 2 Label (Optional)</label>
+                <input type="text" name="extra_doc_2_label" placeholder="e.g., Birth Certificate">
+            </div>
+            <div class="form-group">
+                <label>Application Deadline</label>
+                <input type="datetime-local" name="application_deadline" required>
+            </div>
+            <button type="submit" class="btn btn-green" style="width: 100%;">Create Semester Config</button>
+        </form>
+    </div>
+
+    <!-- Existing Semesters List -->
+    <div class="card">
+        <div class="card-header"><h2>Existing Semester Configs</h2></div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Deadline</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sem in semesters %}
+                <tr>
+                    <td><strong>{{ sem.name }}</strong></td>
+                    <td>{{ sem.application_deadline|date:"d M Y, H:i" }}</td>
+                    <td>
+                        {% if sem.is_active %}
+                            <span class="badge badge-green">Active</span>
+                        {% else %}
+                            <span class="badge badge-red">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'admin_toggle_semester' sem.id %}" style="margin: 0;">
+                            {% csrf_token %}
+                            {% if sem.is_active %}
+                                <button type="submit" class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;">Deactivate</button>
+                            {% else %}
+                                <button type="submit" class="btn btn-green" style="padding: 5px 10px; font-size: 0.8rem;">Activate</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">No semesters configured.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

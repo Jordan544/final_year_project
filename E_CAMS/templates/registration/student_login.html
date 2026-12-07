@@ -1,0 +1,65 @@
+{% extends "ecams/base.html" %}
+{% load static %}
+
+{% block title %}Student Login | UICT ECAMS{% endblock %}
+
+{% block content %}
+<div style="max-width: 440px; margin: 40px auto;">
+    <div class="card" style="padding: 30px;">
+        <div style="text-align: center; margin-bottom: 15px;">
+            <img src="{% static 'img/uict_logo.svg' %}" alt="UICT Logo" style="height: 90px; width: 90px; object-fit: cover; object-position: top; border-radius: 50%; background-color: #FFFFFF; padding: 2px; border: 2px solid #FFFFFF;">
+        </div>
+        <div class="card-header" style="text-align: center; display: block; border-bottom: none; margin-bottom: 10px;">
+            <h2 style="font-size: 1.6rem; margin-bottom: 5px; color: var(--uict-green);">Student Login</h2>
+            <span class="badge badge-green">UICT Nakawa</span>
+        </div>
+
+        <p style="font-size: 0.9rem; color: var(--text-muted); text-align: center; margin-bottom: 20px;">
+            Sign in using your Government Registration Number.
+        </p>
+
+        {% if form.errors or form.non_field_errors %}
+            <div class="alert alert-error" style="padding: 10px 14px; font-size: 0.85rem; margin-bottom: 20px;">
+                We couldn't sign you in. Please check your registration number and password.
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}">Registration Number</label>
+                {{ form.username }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                <div style="position: relative;">
+                    {{ form.password }}
+                    <button type="button" class="toggle-password"
+                            onclick="togglePassword('{{ form.password.id_for_label }}')"
+                            style="position: absolute; right: 12px; top: 10px; background: none; border: none; cursor: pointer; color: #64748B; font-size: 1.1rem;">
+                        👁️
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-green" style="width: 100%; padding: 12px; font-size: 1rem;">Sign In as Student</button>
+        </form>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{% url 'signup' %}" style="font-size: 0.9rem; color: var(--uict-blue); font-weight: 600; text-decoration: none;">First time? Create your password</a>
+            <br><br>
+            <a href="{% url 'landing' %}" style="font-size: 0.85rem; color: var(--text-muted);">&larr; Back to selection</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        if (input.type === "password") {
+            input.type = "text";
+        } else {
+            input.type = "password";
+        }
+    }
+</script>
+{% endblock %}

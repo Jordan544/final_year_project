@@ -1,0 +1,195 @@
+{% extends "ecams/base.html" %}
+{% load static %}
+
+{% block title %}Welcome | UICT ECAMS Portal{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* Split Screen Container */
+    .landing-container {
+        display: flex;
+        min-height: calc(100vh - 120px);
+        background: var(--uict-white);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        margin-top: 20px;
+    }
+
+    /* Left Side (Branding) */
+    .landing-brand {
+        flex: 1;
+        background-color: var(--uict-blue);
+        color: var(--uict-white);
+        padding: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .landing-brand h1 {
+        font-size: 2.8rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+        line-height: 1.2;
+    }
+    
+    .landing-brand p {
+        font-size: 1.1rem;
+        color: #CBD5E1;
+        margin-bottom: 30px;
+        max-width: 90%;
+    }
+
+    .feature-list {
+        list-style: none;
+        padding: 0;
+    }
+    .feature-list li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+        font-size: 1rem;
+        font-weight: 500;
+    }
+    .feature-list svg {
+        color: var(--uict-green);
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+
+    /* Right Side (Login Options) */
+    .landing-actions {
+        flex: 1;
+        padding: 60px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background-color: #F8FAFC;
+    }
+
+    .login-card {
+        background: var(--uict-white);
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    
+    .login-card h2 {
+        color: var(--uict-blue);
+        font-size: 1.8rem;
+        margin-bottom: 10px;
+    }
+    
+    .login-card p {
+        color: var(--text-muted);
+        margin-bottom: 30px;
+    }
+
+    .staff-link-wrapper {
+        text-align: center;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .staff-link {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: color 0.2s ease;
+    }
+    .staff-link:hover {
+        color: var(--uict-blue);
+    }
+
+    /* Responsive Mobile View */
+    @media (max-width: 768px) {
+        .landing-container {
+            flex-direction: column;
+            min-height: auto;
+            box-shadow: none;
+            background: transparent;
+        }
+        .landing-brand {
+            padding: 40px 20px;
+            border-radius: 16px 16px 0 0;
+            text-align: center;
+        }
+        .landing-brand h1 {
+            font-size: 2rem;
+        }
+        .landing-brand p {
+            max-width: 100%;
+            font-size: 1rem;
+        }
+        .feature-list {
+            display: none;
+        }
+        .landing-actions {
+            padding: 20px;
+            background: transparent;
+        }
+        .login-card {
+            padding: 30px 20px;
+            margin-top: -30px;
+            z-index: 10;
+            position: relative;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="landing-container">
+    
+    <!-- Left Side: Branding -->
+    <div class="landing-brand">
+        <h1>Apply for your Living-Out Allowance online</h1>
+        <p>Submit your consent form and supporting documents once. Follow your application as it moves through different offices.</p>
+        
+        <ul class="feature-list">
+            <li>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                Complete the 6-step form securely.
+            </li>
+            <li>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                Staff review your documents online.
+            </li>
+            <li>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                Receive your approval reference number instantly.
+            </li>
+        </ul>
+    </div>
+
+    <!-- Right Side: Login Actions -->
+    <div class="landing-actions">
+        <div class="login-card">
+            <img src="{% static 'img/uict_logo.svg' %}" alt="UICT Logo" style="height: 80px; width: auto; margin-bottom: 20px;">
+            <h2>Student Portal</h2>
+            <p>Sign in with your Registration Number to start or track your application.</p>
+            
+            <a href="{% url 'student_login' %}" class="btn btn-green" style="width: 100%; padding: 14px; font-size: 1.1rem; margin-bottom: 15px;">
+                Sign In as Student
+            </a>
+            <a href="{% url 'signup' %}" class="btn btn-outline" style="width: 100%;">
+                First Time? Create Password
+            </a>
+        </div>
+
+        <!-- Discreet Staff Login Link -->
+        <div class="staff-link-wrapper">
+            <span style="color: var(--text-muted); font-size: 0.9rem;">Are you a staff member?</span>
+            <a href="{% url 'staff_login' %}" class="staff-link">Staff Login &rarr;</a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

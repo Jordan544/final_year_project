@@ -1,0 +1,88 @@
+{% extends "ecams/base.html" %}
+{% block title %}Student Roster | Admin{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Student Roster</h2>
+        <a href="{% url 'admin_portal_dashboard' %}" class="btn btn-outline">&larr; Back to Portal</a>
+    </div>
+
+    <!-- Updated Search Bar with Export Button -->
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+        <div style="display: flex; gap: 10px; flex: 1; max-width: 500px;">
+            <input type="text" id="search-input" value="{{ query }}" placeholder="Search by Reg Number, Name, Course, or Email..." style="flex: 1; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 6px;">
+            <button type="button" id="reset-btn" class="btn btn-outline {% if not query %}hidden{% endif %}">Reset</button>
+        </div>
+        
+        <!-- Export Button -->
+        <a href="?export=csv" class="btn btn-green" style="display: flex; align-items: center; gap: 8px;">
+            <svg style="width: 16px; height: 16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            Export to CSV
+        </a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Reg Number</th>
+                <th>Full Name</th>
+                <th>Course</th>
+                <th>Email</th>
+                <th>Phone</th>
+            </tr>
+        </thead>
+        <tbody id="roster-body">
+            {% include "ecams/_admin_student_rows.html" with students=students %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .hidden { display: none !important; }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const searchInput = document.getElementById('search-input');
+        const resetBtn = document.getElementById('reset-btn');
+        const rosterBody = document.getElementById('roster-body');
+        const apiUrl = "{% url 'admin_student_search_api' %}"; 
+        
+        let debounceTimer;
+
+        function fetchStudents(query) {
+            rosterBody.style.opacity = '0.5';
+            if (query.trim() !== '') {
+                resetBtn.classList.remove('hidden');
+            } else {
+                resetBtn.classList.add('hidden');
+            }
+
+            fetch(`${apiUrl}?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    rosterBody.innerHTML = data.html;
+                    rosterBody.style.opacity = '1';
+                })
+                .catch(error => {
+                    console.error("Error:", error);
+                    rosterBody.style.opacity = '1';
+                });
+        }
+
+        searchInput.addEventListener('input', function(e) {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                fetchStudents(e.target.value);
+            }, 300);
+        });
+
+        resetBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            fetchStudents('');
+            searchInput.focus();
+        });
+    });
+</script>
+{% endblock %}

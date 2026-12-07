@@ -1,0 +1,130 @@
+{% extends "ecams/base.html" %}
+{% block title %}Review Application - {{ application.full_name_on_form }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 15px;">
+    <a href="{% url 'portal_home' %}" class="btn btn-outline">&larr; Back to Queue</a>
+</div>
+
+{% if user.profile.role == 'ADMIN' and application.status != 'DRAFT' %}
+<div class="alert alert-warning" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <strong>Admin Override:</strong> This application is currently {{ application.get_status_display }}. 
+        You can reset it to Draft so the student can make corrections or restart the application.
+    </div>
+    <form method="post" action="{% url 'admin_reset_application' application.id %}" style="margin: 0;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-green" style="padding: 6px 12px; font-size: 0.85rem;">Reset to Draft</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="card" style="border-top: 5px solid var(--uict-blue);">
+    <div class="card-header">
+        <div>
+            <h2 style="color: var(--uict-black); margin-bottom: 5px;">{{ application.full_name_on_form }}</h2>
+            <span class="badge badge-blue" style="font-size: 0.9rem;">{{ application.reg_number_on_form }}</span>
+            <span class="badge badge-amber" style="font-size: 0.9rem; margin-left: 8px;">{{ application.get_status_display }}</span>
+        </div>
+        <div style="text-align: right;">
+            <small style="color: var(--text-muted); display: block;">Submitted:</small>
+            <strong>{{ application.submitted_at|date:"d M Y, H:i" }}</strong>
+        </div>
+    </div>
+
+    <!-- Payout & Fee Info -->
+    <div style="background-color: #F3F5F8; padding: 14px 18px; border-radius: 6px; margin-bottom: 20px; font-size: 0.92rem;">
+        <strong>Payout Details:</strong> {{ application.get_payment_method_display }}
+        {% if application.bank_name %}({{ application.bank_name }}){% endif %} 
+        <strong>No:</strong> {{ application.account_or_phone }} |
+        <strong>Account Owner:</strong> {{ application.account_holder_name }}
+    </div>
+
+    <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;">
+        <div style="flex: 1; min-width: 200px; background: #EFF6FF; padding: 14px 18px; border-radius: 8px; border-left: 4px solid var(--uict-blue);">
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--uict-blue);">Functional Fee Paid</div>
+            <div style="font-size: 1.3rem; font-weight: 800; color: var(--uict-blue);">
+                UGX {{ application.functional_fee_paid|floatformat:"0" }}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                Semester requires: UGX {{ application.semester.current_functional_fee|floatformat:"0" }}
+            </div>
+        </div>
+
+        <div style="flex: 1; min-width: 200px; background: #F0FDF4; padding: 14px 18px; border-radius: 8px; border-left: 4px solid var(--uict-green);">
+            <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--uict-green);">Allowance to Pay</div>
+            <div style="font-size: 1.3rem; font-weight: 800; color: var(--uict-green);">
+                UGX {{ application.allowance_amount|floatformat:"0" }}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                Maximum: UGX {{ application.semester.max_allowance|floatformat:"0" }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Warnings -->
+    {% if application.functional_fee_paid > application.semester.current_functional_fee %}
+        <div class="alert alert-warning">
+            <strong>⚠ Fee Overpayment:</strong> Student paid more than required. Verify excess handling.
+        </div>
+    {% elif application.functional_fee_paid and application.functional_fee_paid < application.semester.current_functional_fee %}
+        <div class="alert alert-warning">
+            <strong>⚠ Fee Underpayment:</strong> Student paid less than required. Confirm ledger details.
+        </div>
+    {% endif %}
+
+    <!-- Documents Section -->
+    <h3 style="font-size: 1.1rem; color: var(--uict-blue); margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">Attached Documents</h3>
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;">
+        {% for doc in application.documents.all %}
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 16px; background: #FAFBFC; border: 1px solid #E2E8F0; border-radius: 6px;">
+                <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <a href="{% url 'protected_document_view' doc.id %}" target="_blank" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.85rem;">
+                        View: {{ doc.get_doc_type_display }}
+                    </a>
+                    {% if doc.is_verified %}
+                        <span class="badge badge-green" style="font-size: 0.75rem;">✓ Verified</span>
+                    {% else %}
+                        <span class="badge badge-amber" style="font-size: 0.75rem;">Not Verified</span>
+                    {% endif %}
+                </div>
+                <form method="post" action="{% url 'toggle_document_verification' doc.id %}" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    {% csrf_token %}
+                    <input type="text" name="staff_note" value="{{ doc.staff_note }}" placeholder="Note (optional)" style="padding: 6px 10px; font-size: 0.85rem; max-width: 250px;">
+                    {% if doc.is_verified %}
+                        <button type="submit" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;">Unverify</button>
+                    {% else %}
+                        <button type="submit" class="btn btn-green" style="padding: 6px 12px; font-size: 0.8rem;">Mark Verified</button>
+                    {% endif %}
+                </form>
+            </div>
+        {% empty %}
+            <div class="alert alert-error">No documents attached.</div>
+        {% endfor %}
+    </div>
+
+    <!-- Decision Form -->
+    <h3 style="font-size: 1.1rem; color: var(--uict-blue); margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">Final Decision</h3>
+    <form method="post" action="{% url 'review_application_action' application.id %}" style="background: #F8FAFC; padding: 20px; border-radius: 8px; border: 1px solid #E2E8F0;">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>Action</label>
+                <select name="action" required>
+                    <option value="" disabled selected>-- Select an action --</option>
+                    <option value="APPROVE">Approve &amp; Forward</option>
+                    <option value="RETURN">Rebounce / Return to Student</option>
+                    <option value="REJECT">Reject Application</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>Staff Comment (Required if Returning or Rejecting)</label>
+                <input type="text" name="comment" placeholder="e.g., Account holder name does not match student ID">
+            </div>
+        </div>
+        <div style="margin-top: 16px;">
+            <button type="submit" class="btn btn-green" style="padding: 10px 24px; font-size: 0.95rem;">Confirm Decision</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

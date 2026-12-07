@@ -1,0 +1,61 @@
+{% extends "ecams/base.html" %}
+{% load static %}
+
+{% block title %}Clearance Slip {{ application.unique_slip_code }} | UICT ECAMS{% endblock %}
+
+{% block content %}
+<div class="no-print" style="margin-bottom: 14px; display: flex; justify-content: space-between;">
+    <a href="{% url 'portal_home' %}" class="btn btn-outline">Back to Dashboard</a>
+    <button onclick="window.print()" class="btn btn-green">Print / Save as PDF</button>
+</div>
+
+<div class="card" style="border: 2px solid var(--uict-black);">
+    <div style="text-align: center; border-bottom: 3px solid var(--uict-green); padding-bottom: 14px; margin-bottom: 18px;">
+        <!-- Logo for Slip -->
+        <img src="{% static 'img/uict_logo.svg' %}" alt="UICT Logo" style="height: 80px; width: auto; margin-bottom: 10px;">
+        
+        <h1 style="font-size: 1.3rem; color: var(--uict-blue);">UGANDA INSTITUTE OF INFORMATION AND COMMUNICATIONS TECHNOLOGY</h1>
+        <p style="font-weight: 700; color: var(--uict-black); margin-top: 4px;">LIVING-OUT ALLOWANCE DIGITAL CLEARANCE SLIP</p>
+        <p style="font-size: 0.88rem; color: var(--text-muted);">Academic Period: {{ application.semester.name }}</p>
+    </div>
+
+    <div style="background-color: #EFF6FF; border: 2px solid var(--uict-blue); padding: 14px; text-align: center; margin-bottom: 18px;">
+        <div style="font-size: 0.82rem; font-weight: 700; color: var(--uict-blue);">UNIQUE VERIFICATION CODE</div>
+        <div style="font-size: 1.55rem; font-weight: 800; letter-spacing: 1.5px; color: var(--uict-black); margin-top: 4px;">
+            {{ application.unique_slip_code }}
+        </div>
+    </div>
+
+    <table>
+        <tr>
+            <th style="width: 35%;">Student Full Name</th>
+            <td><strong>{{ application.full_name_on_form }}</strong></td>
+        </tr>
+        <tr>
+            <th>Registration Number</th>
+            <td><strong>{{ application.reg_number_on_form }}</strong></td>
+        </tr>
+        <tr>
+            <th>Year &amp; Semester</th>
+            <td>Year {{ application.year_of_study }}, Semester {{ application.semester_number }}</td>
+        </tr>
+        <tr>
+            <th>Payment Method</th>
+            <td>{{ application.get_payment_method_display }} {% if application.bank_name %}({{ application.bank_name }}){% endif %}</td>
+        </tr>
+        <tr>
+            <th>Account / Mobile Number</th>
+            <td>{{ application.account_or_phone }} ({{ application.account_holder_name }})</td>
+        </tr>
+        <tr>
+            <th>Digital Clearance Timestamp</th>
+            <td>{{ application.approved_at|date:"d M Y, H:i" }}</td>
+        </tr>
+    </table>
+
+    <div style="margin-top: 22px; padding-top: 14px; border-top: 1px dashed var(--uict-black); font-size: 0.88rem;">
+        <strong>Instruction:</strong> Present this printed clearance slip in person at the
+        <strong>Deputy Principal's Office</strong> together with your original ID for final physical identity verification.
+    </div>
+</div>
+{% endblock %}

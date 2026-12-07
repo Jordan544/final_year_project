@@ -1,0 +1,228 @@
+<style>
+    /* Success Checkmark Animation */
+    .success-checkmark {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        display: block;
+        stroke-width: 3;
+        stroke: #fff;
+        stroke-miterlimit: 10;
+        box-shadow: inset 0px 0px 0px var(--uict-green);
+        animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+    }
+    .success-checkmark__circle {
+        stroke-dasharray: 166;
+        stroke-dashoffset: 166;
+        stroke-width: 3;
+        stroke-miterlimit: 10;
+        stroke: var(--uict-green);
+        fill: none;
+        animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+    .success-checkmark__check {
+        transform-origin: 50% 50%;
+        stroke-dasharray: 48;
+        stroke-dashoffset: 48;
+        animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+    }
+    @keyframes stroke { 100% { stroke-dashoffset: 0; } }
+    @keyframes scale { 0%, 100% { transform: none; } 50% { transform: scale3d(1.1, 1.1, 1); } }
+    @keyframes fill { 100% { box-shadow: inset 0px 0px 0px 40px var(--uict-green); } }
+
+    /* 4-Stage Tracker Styling */
+    .tracker-container {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        position: relative;
+        z-index: 2;
+        margin: 30px 0 40px;
+        padding: 0 10px;
+    }
+    
+    .tracker-step {
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 20px 10px;
+        background-color: var(--uict-white);
+        text-align: center;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+    
+    /* Step States */
+    .tracker-step.done {
+        border-color: var(--uict-green);
+        background-color: #ECFDF5;
+    }
+    .tracker-step.active {
+        border-color: var(--uict-blue);
+        background-color: #EFF6FF;
+        box-shadow: 0 4px 6px rgba(11, 46, 89, 0.1);
+    }
+    
+    /* Step Number Circle */
+    .tracker-num {
+        display: inline-block;
+        width: 32px;
+        height: 32px;
+        line-height: 32px;
+        border-radius: 50%;
+        background-color: var(--text-muted);
+        color: white;
+        font-weight: 700;
+        margin-bottom: 10px;
+        transition: all 0.3s ease;
+    }
+    .tracker-step.done .tracker-num { background-color: var(--uict-green); }
+    .tracker-step.active .tracker-num { background-color: var(--uict-blue); }
+
+    /* Connecting Lines */
+    .tracker-step:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        right: -22px;
+        width: 22px;
+        height: 4px;
+        background-color: #E2E8F0; /* Default gray line */
+        z-index: -1;
+        transform: translateY(-50%);
+        transition: background-color 0.3s ease;
+    }
+    
+    /* Fill the connecting line if the step is done */
+    .tracker-step.done:not(:last-child)::after {
+        background-color: var(--uict-green);
+    }
+
+    @media (max-width: 768px) {
+        .tracker-container { grid-template-columns: 1fr; gap: 40px; }
+        .tracker-step:not(:last-child)::after {
+            top: auto; bottom: -42px; left: 50%; right: auto;
+            width: 4px; height: 40px; transform: translateX(-50%);
+        }
+    }
+</style>
+
+<!-- Top Status Bar & Action Buttons -->
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;">
+    <div>
+        <strong>Current Status:</strong>
+        {% if application.status == "APPROVED" or application.status == "PAID" %}
+            <span class="badge badge-green">{{ application.get_status_display }}</span>
+        {% elif application.status == "RETURNED" %}
+            <span class="badge badge-amber">{{ application.get_status_display }}</span>
+        {% elif application.status == "REJECTED" %}
+            <span class="badge badge-red">{{ application.get_status_display }}</span>
+        {% else %}
+            <span class="badge badge-blue">{{ application.get_status_display }}</span>
+        {% endif %}
+    </div>
+
+    <div>
+        {% if application.status == "DRAFT" or application.status == "RETURNED" %}
+            <a href="{% url 'edit_application' %}" class="btn btn-green">
+                {% if application.status == "RETURNED" %}Fix &amp; Resubmit Application{% else %}Continue Application{% endif %}
+            </a>
+        {% elif application.status == "APPROVED" or application.status == "PAID" %}
+            <a href="{% url 'download_verification_slip' application.id %}" class="btn btn-green">
+                Open Printable Verification Slip ({{ application.unique_slip_code }})
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Big Success Banner (Only shows when APPROVED or PAID) -->
+{% if application.status == "APPROVED" or application.status == "PAID" %}
+<div class="card" style="text-align: center; padding: 40px 20px; background: #F0FDF4; border-color: #BBF7D0; margin-bottom: 24px; box-shadow: 0 10px 15px -3px rgba(27, 127, 58, 0.1);">
+    <svg class="success-checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+        <circle class="success-checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+        <path class="success-checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+    </svg>
+    <h3 style="color: var(--uict-green); font-size: 1.5rem; margin-bottom: 8px;">Application Approved!</h3>
+    <p style="color: #166534; font-size: 1.05rem;">Your Living-Out Allowance application has been fully verified and approved.</p>
+    
+    {% if application.status == "PAID" %}
+        <div class="badge badge-green" style="margin-top: 15px; font-size: 0.9rem; padding: 8px 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            ✓ Funds Disbursed (Ref: {{ application.payment_reference }})
+        </div>
+    {% else %}
+        <div class="badge badge-blue" style="margin-top: 15px; font-size: 0.9rem; padding: 8px 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            Awaiting Payout Disbursement
+        </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Fee & Allowance summary -->
+{% if application.functional_fee_paid or application.allowance_amount %}
+<div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;">
+    <div style="flex: 1; min-width: 220px; background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 8px; padding: 14px 18px;">
+        <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--uict-blue); letter-spacing: 0.4px;">Functional Fee Paid</div>
+        <div style="font-size: 1.25rem; font-weight: 800; color: var(--uict-blue);">
+            UGX {{ application.functional_fee_paid|floatformat:"0" }}
+        </div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">of UGX {{ application.semester.current_functional_fee|floatformat:"0" }} required</div>
+    </div>
+
+    <div style="flex: 1; min-width: 220px; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 8px; padding: 14px 18px;">
+        <div style="font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--uict-green); letter-spacing: 0.4px;">Estimated Allowance</div>
+        <div style="font-size: 1.25rem; font-weight: 800; color: var(--uict-green);">
+            UGX {{ application.allowance_amount|floatformat:"0" }}
+        </div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">Maximum UGX {{ application.semester.max_allowance|floatformat:"0" }}</div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Overpayment Warning -->
+{% if application.functional_fee_paid > application.semester.current_functional_fee %}
+    <div style="margin-bottom: 20px;">
+        <div class="alert alert-warning" style="font-size: 0.85rem; padding: 10px 14px; margin: 0;">
+            <strong>⚠ Excess Fee Detected:</strong>
+            You entered UGX {{ application.functional_fee_paid|floatformat:"0" }}, which is more than the required UGX {{ application.semester.current_functional_fee|floatformat:"0" }}. Please contact the Accounts Office for a refund of the balance.
+        </div>
+    </div>
+{% endif %}
+
+<!-- Returned Warning -->
+{% if application.status == "RETURNED" and application.audit_logs.first %}
+    <div class="alert alert-warning">
+        <strong>Action Required (Rebounced by {{ application.audit_logs.first.get_actor_role_display }}):</strong><br>
+        {{ application.audit_logs.first.comment }}
+    </div>
+{% endif %}
+
+<!-- 4-Stage Visual Progress Bar -->
+<div class="tracker-container">
+    <!-- Step 1 -->
+    <div class="tracker-step {% if step_num == 1 %}active{% elif step_num > 1 %}done{% endif %}">
+        <div class="tracker-num">1</div>
+        <div><strong>Student Submission</strong></div>
+        <small>Form &amp; Documents</small>
+    </div>
+    
+    <!-- Step 2 -->
+    <div class="tracker-step {% if step_num == 2 %}active{% elif step_num > 2 %}done{% endif %}">
+        <div class="tracker-num">2</div>
+        <div><strong>Academic Registrar</strong></div>
+        <small>Identity &amp; Results</small>
+    </div>
+    
+    <!-- Step 3 -->
+    <div class="tracker-step {% if step_num == 3 %}active{% elif step_num > 3 %}done{% endif %}">
+        <div class="tracker-num">3</div>
+        <div><strong>Accounts Office</strong></div>
+        <small>Fee Ledger &amp; Payout</small>
+    </div>
+    
+    <!-- Step 4 -->
+    <div class="tracker-step {% if step_num == 4 %}active{% elif step_num > 4 %}done{% endif %}">
+        <div class="tracker-num">4</div>
+        <div><strong>Deputy Principal</strong></div>
+        <small>Final Sign-Off</small>
+    </div>
+</div>

@@ -1,0 +1,62 @@
+{% extends "ecams/base.html" %}
+{% block title %}Edit Student | Admin{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div class="card">
+        <div class="card-header">
+            <h2>Edit Student Record</h2>
+            <a href="{% url 'admin_student_roster' %}" class="btn btn-outline">&larr; Back to Roster</a>
+        </div>
+
+        <!-- ADMIN RESET BUTTON -->
+        {% if application and application.status != 'DRAFT' %}
+            <div class="alert alert-warning" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div>
+                    <strong>Application Status:</strong> {{ application.get_status_display }}<br>
+                    <small>You can reset this application to Draft to allow the student to edit and resubmit.</small>
+                </div>
+                <form method="post" action="{% url 'admin_reset_application' application.id %}" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-amber" style="background-color: var(--warning-border); color: white; padding: 8px 16px;">Reset to Draft</button>
+                </form>
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="full_name" value="{{ student.user.get_full_name }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Registration Number</label>
+                    <input type="text" name="reg_number" value="{{ student.reg_number }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Course</label>
+                    <input type="text" name="course" value="{{ student.course }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" value="{{ student.user.email }}">
+                </div>
+                
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" name="phone" value="{{ student.phone_number }}">
+                </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <button type="submit" class="btn btn-green" style="width: 100%; padding: 12px; font-size: 1rem;">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

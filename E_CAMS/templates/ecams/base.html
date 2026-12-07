@@ -1,0 +1,384 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ECAMS | UICT E-Consent Portal{% endblock %}</title>
+    <style>
+        :root {
+            --uict-blue: #0B2E59;
+            --uict-blue-dark: #071E3D;
+            --uict-green: #1B7F3A;
+            --uict-green-dark: #14612C;
+            --uict-black: #111827;
+            --uict-white: #FFFFFF;
+            --bg-light: #F8FAFC;
+            --border-color: #E2E8F0;
+            --text-muted: #64748B;
+            --danger: #DC2626;
+            --warning-bg: #FEF3C7;
+            --warning-border: #D97706;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--uict-black);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Top Institutional Strip */
+        .top-bar {
+            background-color: var(--uict-black);
+            color: var(--uict-white);
+            font-size: 0.82rem;
+            padding: 8px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Main Portal Navbar */
+        .navbar {
+            background-color: var(--uict-blue);
+            color: var(--uict-white);
+            border-bottom: 4px solid var(--uict-green);
+            padding: 16px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.15);
+        }
+        
+        .brand { display: flex; align-items: center; gap: 15px; }
+        .brand-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            color: var(--uict-white);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        .brand-title:hover { color: #CBD5E1; }
+        .brand-sub { font-size: 0.85rem; color: #CBD5E1; }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.9rem;
+        }
+        .role-pill {
+            background-color: var(--uict-green);
+            color: var(--uict-white);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            transition: var(--transition);
+        }
+
+        /* Admin Navigation Bar */
+        .admin-nav {
+            background-color: #F8FAFC;
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 24px;
+            display: flex;
+            gap: 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .admin-nav a {
+            color: var(--uict-blue);
+            text-decoration: none;
+            padding-bottom: 5px;
+            border-bottom: 2px solid transparent;
+            transition: var(--transition);
+        }
+        .admin-nav a:hover {
+            border-bottom: 2px solid var(--uict-blue);
+        }
+        .admin-nav a.active {
+            border-bottom: 2px solid var(--uict-blue);
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 32px auto;
+            padding: 0 18px;
+        }
+
+        /* Cards & Typography */
+        .card {
+            background-color: var(--uict-white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            transition: var(--transition);
+        }
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+        }
+        
+        .card-header {
+            border-bottom: 2px solid #F1F5F9;
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .card-header h2 {
+            font-size: 1.25rem;
+            color: var(--uict-blue);
+            font-weight: 700;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: var(--transition);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .btn-green { background-color: var(--uict-green); color: var(--uict-white); }
+        .btn-green:hover { 
+            background-color: var(--uict-green-dark); 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(27, 127, 58, 0.2);
+        }
+        
+        .btn-blue { background-color: var(--uict-blue); color: var(--uict-white); }
+        .btn-blue:hover { 
+            background-color: var(--uict-blue-dark); 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(11, 46, 89, 0.2);
+        }
+        
+        .btn-black { background-color: var(--uict-black); color: var(--uict-white); }
+        .btn-black:hover { 
+            background-color: #374151; 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: var(--uict-blue);
+            border: 1px solid var(--border-color);
+            box-shadow: none;
+        }
+        .btn-outline:hover {
+            background-color: #F8FAFC;
+            border-color: var(--uict-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 2px 4px rgba(11, 46, 89, 0.05);
+        }
+        
+        .btn-danger { background-color: var(--danger); color: var(--uict-white); }
+        .btn-danger:hover { background-color: #B91C1C; transform: translateY(-2px); }
+
+        /* Alerts */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--uict-blue);
+            background-color: var(--uict-white);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            animation: slideDown 0.4s ease-out;
+        }
+        .alert-success { border-left-color: var(--uict-green); background-color: #F0FDF4; }
+        .alert-error { border-left-color: var(--danger); background-color: #FEF2F2; color: var(--danger); }
+        .alert-warning {
+            background-color: var(--warning-bg);
+            border-left-color: var(--warning-border);
+            color: #92400E;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+        th {
+            background-color: #F8FAFC;
+            color: var(--text-muted);
+            text-align: left;
+            padding: 12px 16px;
+            border-bottom: 2px solid var(--border-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+            color: var(--uict-black);
+            transition: var(--transition);
+        }
+        tr:hover td { background-color: #F8FAFC; }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .form-group { margin-bottom: 16px; }
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: var(--uict-black);
+        }
+        input[type="text"],
+        input[type="number"],
+        input[type="password"],
+        input[type="file"],
+        input[type="email"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #CBD5E1;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            background-color: var(--uict-white);
+            color: var(--uict-black);
+            transition: var(--transition);
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--uict-blue);
+            box-shadow: 0 0 0 4px rgba(11, 46, 89, 0.1);
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            transition: var(--transition);
+        }
+        .badge-blue { background-color: #DBEAFE; color: #1E40AF; }
+        .badge-green { background-color: #DCFCE7; color: #166534; }
+        .badge-amber { background-color: #FEF3C7; color: #92400E; }
+        .badge-red { background-color: #FEE2E2; color: #991B1B; }
+
+        /* Micro-animations */
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media print {
+            .top-bar, .navbar, .no-print { display: none !important; }
+            body { background-color: var(--uict-white); }
+            .card { border: none; padding: 0; box-shadow: none; }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="top-bar">
+        <span>Uganda Institute of Information and Communications Technology (UICT) — Nakawa</span>
+        <span>Living-Out Allowance E-Consent Portal</span>
+    </div>
+
+    <nav class="navbar">
+        <div class="brand">
+            <!-- Clean SVG Logo Integration -->
+            <img src="{% static 'img/uict_logo.svg' %}" alt="UICT Logo" style="height: 60px; width: 60px; object-fit: cover; object-position: top; border-radius: 50%; background-color: #FFFFFF; padding: 2px; border: 2px solid #FFFFFF;">
+            <div style="display: flex; flex-direction: column;">
+                <a href="{% url 'landing' %}" class="brand-title">UICT ECAMS PORTAL</a>
+                <span class="brand-sub">Digital Living-Out Allowance Verification &amp; Tracking</span>
+            </div>
+        </div>
+        {% if user.is_authenticated %}
+        <div class="nav-actions">
+            <span style="font-weight: 500;">{{ user.get_full_name|default:user.username }}</span>
+            {% if user.profile %}
+                <span class="role-pill">{{ user.profile.get_role_display }}</span>
+            {% endif %}
+            <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-black" style="padding: 6px 14px; font-size: 0.82rem;">Logout</button>
+            </form>
+        </div>
+        {% endif %}
+    </nav>
+
+    <!-- ADMIN NAVIGATION BAR -->
+    {% if user.is_authenticated and user.profile.role == 'ADMIN' %}
+    <div class="admin-nav">
+        <a href="{% url 'admin_portal_dashboard' %}" class="{% if request.resolver_match.url_name == 'admin_portal_dashboard' %}active{% endif %}">Dashboard</a>
+        <a href="{% url 'admin_student_roster' %}" class="{% if request.resolver_match.url_name == 'admin_student_roster' %}active{% endif %}">Students</a>
+        <a href="{% url 'admin_staff_management' %}" class="{% if request.resolver_match.url_name == 'admin_staff_management' %}active{% endif %}">Staff</a>
+        <a href="{% url 'admin_semester_management' %}" class="{% if request.resolver_match.url_name == 'admin_semester_management' %}active{% endif %}">Semesters</a>
+        <a href="{% url 'admin_global_applications' %}" class="{% if request.resolver_match.url_name == 'admin_global_applications' %}active{% endif %}">All Applications</a>
+    </div>
+    {% endif %}
+
+    <main class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-dismissible {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <script>
+            // Auto-dismiss alerts after 6 seconds
+            document.addEventListener("DOMContentLoaded", function() {
+                const alerts = document.querySelectorAll('.alert-dismissible');
+                alerts.forEach(function(alert) {
+                    setTimeout(function() {
+                        alert.style.transition = "opacity 0.5s ease, transform 0.5s ease";
+                        alert.style.opacity = "0";
+                        alert.style.transform = "translateY(-10px)";
+                        setTimeout(() => alert.remove(), 500); // Remove from DOM after fade
+                    }, 6000);
+                });
+            });
+        </script>
+
+        <div style="animation: fadeIn 0.5s ease-in-out;">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</body>
+</html>

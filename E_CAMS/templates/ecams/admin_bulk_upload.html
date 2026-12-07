@@ -1,0 +1,140 @@
+{% extends "ecams/base.html" %}
+{% block title %}Bulk Upload | Admin{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px; margin: 0 auto;"> <!-- Increased max-width to fit errors -->
+    <div class="card-header">
+        <h2>Bulk Upload Students</h2>
+        <a href="{% url 'admin_portal_dashboard' %}" class="btn btn-outline">&larr; Back to Portal</a>
+    </div>
+    
+    <div class="alert alert-warning" style="font-size: 0.85rem;">
+        <strong>Format Requirement:</strong> The CSV file must not contain headers, and the columns must strictly follow this order:
+        <br><br>
+        <code>RegNumber,FullName,Course,Email,PhoneNumber</code>
+    </div>
+    <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 0.9rem;">
+        Example line: <br>
+        <code>2025/DSWE/DAY/1646/G, Sentongo Jordan, Software Engineering, jordanssentongo20@gmail.com, 0751234567</code>
+    </p>
+
+    <!-- Display Upload Feedback / Errors -->
+    {% if messages %}
+        <div style="margin-bottom: 20px;">
+            {% for message in messages %}
+                {% if message.tags == 'error' %}
+                    <div class="alert alert-error" style="padding: 10px 14px; font-size: 0.85rem; margin-bottom: 8px; font-family: monospace;">
+                        {{ message }}
+                    </div>
+                {% else %}
+                    <div class="alert alert-success" style="padding: 10px 14px; font-size: 0.85rem; margin-bottom: 8px;">
+                        {{ message }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" id="upload-form">
+        {% csrf_token %}
+        
+        <!-- Drag and Drop Zone -->
+        <div id="drop-zone" style="border: 2px dashed #CBD5E1; border-radius: 8px; padding: 40px 20px; text-align: center; background-color: #F8FAFC; cursor: pointer; transition: all 0.2s ease; margin-bottom: 20px;">
+            <svg style="width: 48px; height: 48px; color: var(--uict-blue); margin-bottom: 10px; opacity: 0.7;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+            <div style="font-weight: 600; color: var(--uict-blue); font-size: 1.1rem;" id="drop-text">Drag and drop your CSV file here</div>
+            <div style="color: var(--text-muted); font-size: 0.85rem; margin-top: 5px;">or click to browse</div>
+        </div>
+        
+        <!-- Hidden default file input -->
+        <input type="file" name="csv_file" id="file-input" accept=".csv" required style="display: none;">
+        
+        <button type="submit" class="btn btn-green" style="width: 100%;" id="submit-btn" disabled>Upload and Process CSV</button>
+    </form>
+</div>
+
+
+<style>
+    /* Hover and Drag states for the drop zone */
+    #drop-zone:hover, #drop-zone.dragover {
+        background-color: #EFF6FF;
+        border-color: var(--uict-blue);
+    }
+    #drop-zone.dragover {
+        background-color: #DBEAFE;
+        border-style: solid;
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const dropText = document.getElementById('drop-text');
+        const submitBtn = document.getElementById('submit-btn');
+        const uploadForm = document.getElementById('upload-form'); // We need to add an ID to the form
+
+        // 1. Click on drop zone triggers file input
+        dropZone.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // 2. Handle file selection
+        fileInput.addEventListener('change', function() {
+            if (fileInput.files.length > 0) {
+                handleFileSelected(fileInput.files[0]);
+            }
+        });
+
+        // 3. Handle Drag and Drop events
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            let dt = e.dataTransfer;
+            let files = dt.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                handleFileSelected(files[0]);
+            }
+        });
+
+        function handleFileSelected(file) {
+            if (!file.name.endsWith('.csv')) {
+                dropText.innerHTML = "<span style='color: var(--danger);'>Invalid file type. Please upload a .csv file.</span>";
+                submitBtn.disabled = true;
+                submitBtn.style.opacity = '0.5';
+                return;
+            }
+
+            dropText.innerHTML = `<span style="color: var(--uict-green);">✓ File Selected:</span><br>${file.name}`;
+            dropZone.style.borderColor = 'var(--uict-green)';
+            dropZone.style.backgroundColor = '#F0FDF4';
+            
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+        }
+
+        // --- NEW: LOCK BUTTON ON SUBMIT ---
+        uploadForm.addEventListener('submit', function() {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = "Uploading, please wait...";
+            submitBtn.style.opacity = '0.7';
+            submitBtn.style.cursor = 'not-allowed';
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "ecams/base.html" %}
+{% block title %}All Applications | Admin{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Global Applications Overview</h2>
+        <a href="{% url 'admin_portal_dashboard' %}" class="btn btn-outline">&larr; Back to Portal</a>
+    </div>
+
+    <form method="get" style="display: flex; gap: 10px; margin-bottom: 20px; max-width: 500px;">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search by Reg Number, Name, or Course..." style="flex: 1; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 6px;">
+        <button type="submit" class="btn btn-blue">Search</button>
+        {% if query %}
+            <a href="." class="btn btn-outline">Reset</a>
+        {% endif %}
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Reg Number</th>
+                <th>Student Name</th>
+                <th>Semester</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td><strong>{{ app.reg_number_on_form }}</strong></td>
+                <td>{{ app.full_name_on_form }}</td>
+                <td>{{ app.semester.name }}</td>
+                <td>
+                    {% if app.status == 'DRAFT' %}
+                        <span class="badge badge-blue">Draft</span>
+                    {% elif app.status == 'APPROVED' or app.status == 'PAID' %}
+                        <span class="badge badge-green">{{ app.get_status_display }}</span>
+                    {% elif app.status == 'REJECTED' %}
+                        <span class="badge badge-red">Rejected</span>
+                    {% elif app.status == 'RETURNED' %}
+                        <span class="badge badge-amber">Returned</span>
+                    {% else %}
+                        <span class="badge badge-amber">{{ app.get_status_display }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <!-- Admin can jump directly to the review page -->
+                    <a href="{% url 'review_application_detail' app.id %}" class="btn btn-outline" style="padding: 5px 10px; font-size: 0.8rem;">View Details</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No applications found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

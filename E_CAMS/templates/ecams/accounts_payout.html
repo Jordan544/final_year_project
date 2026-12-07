@@ -1,0 +1,42 @@
+{% extends "ecams/base.html" %}
+{% block title %}Payout Queue | Accounts{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2>Ready for Payout</h2>
+        <span class="badge badge-green">{{ applications|length }} Approved</span>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Student Name</th>
+                <th>Reg Number</th>
+                <th>Allowance Amount</th>
+                <th>Payout Method</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td>{{ app.full_name_on_form }}</td>
+                <td>{{ app.reg_number_on_form }}</td>
+                <td><strong>UGX {{ app.allowance_amount|floatformat:"0" }}</strong></td>
+                <td>{{ app.get_payment_method_display }} ({{ app.account_or_phone }})</td>
+                <td>
+                    <form method="post" action="{% url 'review_application_action' app.id %}" style="display: flex; gap: 5px;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="MARK_PAID">
+                        <input type="text" name="comment" placeholder="Txn ID (e.g. MTN-9988)" required style="padding: 5px; font-size: 0.8rem; width: 150px;">
+                        <button type="submit" class="btn btn-green" style="padding: 5px 10px; font-size: 0.8rem;">Mark Paid</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No approved applications waiting for payout.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
